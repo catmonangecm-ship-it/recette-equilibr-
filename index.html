@@ -1,0 +1,1427 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Recettes Équilibrées - Viandes & Légumes</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        .header {
+            text-align: center;
+            color: white;
+            margin-bottom: 30px;
+        }
+
+        .header h1 {
+            font-size: 2.8em;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.2);
+        }
+
+        .header p {
+            font-size: 1.2em;
+            opacity: 0.9;
+        }
+
+        .search-filter-section {
+            background: white;
+            border-radius: 15px;
+            padding: 25px;
+            margin-bottom: 20px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+        }
+
+        .search-box {
+            position: relative;
+            margin-bottom: 20px;
+        }
+
+        .search-box input {
+            width: 100%;
+            padding: 15px 50px 15px 20px;
+            border: 2px solid #e0e0e0;
+            border-radius: 25px;
+            font-size: 16px;
+            transition: border 0.3s;
+        }
+
+        .search-box input:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        .search-icon {
+            position: absolute;
+            right: 20px;
+            top: 50%;
+            transform: translateY(-50%);
+            font-size: 20px;
+            color: #667eea;
+        }
+
+        .filters {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .filter-btn {
+            padding: 10px 20px;
+            background: #f0f0f0;
+            border: none;
+            border-radius: 20px;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-size: 14px;
+        }
+
+        .filter-btn.active {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+
+        .filter-btn:hover {
+            transform: translateY(-2px);
+        }
+
+        .stats-bar {
+            background: white;
+            border-radius: 15px;
+            padding: 20px;
+            margin-bottom: 20px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+        }
+
+        .stat-item {
+            text-align: center;
+            padding: 15px;
+            background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+            color: white;
+            border-radius: 10px;
+        }
+
+        .stat-item .value {
+            font-size: 2em;
+            font-weight: bold;
+        }
+
+        .stat-item .label {
+            font-size: 0.9em;
+            opacity: 0.9;
+        }
+
+        .recipes-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(350px, 1fr));
+            gap: 25px;
+            margin-bottom: 30px;
+        }
+
+        .recipe-card {
+            background: white;
+            border-radius: 15px;
+            overflow: hidden;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+            transition: transform 0.3s;
+            cursor: pointer;
+        }
+
+        .recipe-card:hover {
+            transform: translateY(-5px);
+        }
+
+        .recipe-image {
+            width: 100%;
+            height: 200px;
+            background: linear-gradient(135deg, #a8edea 0%, #fed6e3 100%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 4em;
+            position: relative;
+        }
+
+        .recipe-badge {
+            position: absolute;
+            top: 10px;
+            right: 10px;
+            background: rgba(0,0,0,0.7);
+            color: white;
+            padding: 5px 12px;
+            border-radius: 15px;
+            font-size: 0.3em;
+            font-weight: bold;
+        }
+
+        .recipe-content {
+            padding: 20px;
+        }
+
+        .recipe-title {
+            font-size: 1.4em;
+            color: #333;
+            margin-bottom: 10px;
+            font-weight: bold;
+        }
+
+        .recipe-meta {
+            display: flex;
+            gap: 15px;
+            margin-bottom: 15px;
+            color: #666;
+            font-size: 0.9em;
+        }
+
+        .recipe-meta span {
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+
+        .recipe-description {
+            color: #555;
+            line-height: 1.6;
+            margin-bottom: 15px;
+        }
+
+        .recipe-nutrition {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 10px;
+            padding-top: 15px;
+            border-top: 2px solid #f0f0f0;
+        }
+
+        .nutrition-item {
+            text-align: center;
+        }
+
+        .nutrition-value {
+            font-size: 1.2em;
+            font-weight: bold;
+            color: #667eea;
+        }
+
+        .nutrition-label {
+            font-size: 0.8em;
+            color: #999;
+        }
+
+        .recipe-tags {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+            margin-bottom: 15px;
+        }
+
+        .tag {
+            background: #f0f0f0;
+            padding: 4px 10px;
+            border-radius: 12px;
+            font-size: 0.85em;
+            color: #666;
+        }
+
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.8);
+            z-index: 1000;
+            overflow-y: auto;
+            padding: 20px;
+        }
+
+        .modal.active {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .modal-content {
+            background: white;
+            border-radius: 20px;
+            max-width: 800px;
+            width: 100%;
+            max-height: 90vh;
+            overflow-y: auto;
+            position: relative;
+        }
+
+        .modal-header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 30px;
+            border-radius: 20px 20px 0 0;
+            position: relative;
+        }
+
+        .close-modal {
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            font-size: 2em;
+            cursor: pointer;
+            background: rgba(255,255,255,0.2);
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.3s;
+        }
+
+        .close-modal:hover {
+            background: rgba(255,255,255,0.3);
+            transform: rotate(90deg);
+        }
+
+        .modal-body {
+            padding: 30px;
+        }
+
+        .ingredients-section, .instructions-section {
+            margin-bottom: 30px;
+        }
+
+        .ingredients-section h3, .instructions-section h3 {
+            color: #667eea;
+            margin-bottom: 15px;
+            font-size: 1.5em;
+        }
+
+        .ingredients-list {
+            list-style: none;
+            padding: 0;
+        }
+
+        .ingredients-list li {
+            padding: 10px 15px;
+            background: #f8f9fa;
+            margin-bottom: 8px;
+            border-radius: 8px;
+            border-left: 4px solid #667eea;
+        }
+
+        .ingredients-list li:before {
+            content: "✓ ";
+            color: #4caf50;
+            font-weight: bold;
+            margin-right: 8px;
+        }
+
+        .instructions-list {
+            list-style: none;
+            padding: 0;
+            counter-reset: step-counter;
+        }
+
+        .instructions-list li {
+            padding: 15px 15px 15px 50px;
+            background: #f8f9fa;
+            margin-bottom: 12px;
+            border-radius: 8px;
+            position: relative;
+            line-height: 1.6;
+        }
+
+        .instructions-list li:before {
+            counter-increment: step-counter;
+            content: counter(step-counter);
+            position: absolute;
+            left: 15px;
+            top: 15px;
+            background: #667eea;
+            color: white;
+            width: 25px;
+            height: 25px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            font-size: 0.9em;
+        }
+
+        .tips-section {
+            background: linear-gradient(135deg, #ffecd2 0%, #fcb69f 100%);
+            padding: 20px;
+            border-radius: 10px;
+            margin-top: 20px;
+        }
+
+        .tips-section h4 {
+            color: #333;
+            margin-bottom: 10px;
+        }
+
+        .tips-section p {
+            color: #555;
+            line-height: 1.6;
+        }
+
+        .no-results {
+            text-align: center;
+            padding: 60px 20px;
+            background: white;
+            border-radius: 15px;
+            color: #999;
+            font-size: 1.2em;
+        }
+
+        .no-results-icon {
+            font-size: 4em;
+            margin-bottom: 15px;
+        }
+
+        @media (max-width: 768px) {
+            .recipes-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .header h1 {
+                font-size: 2em;
+            }
+
+            .modal-content {
+                margin: 20px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🍽️ Recettes Équilibrées</h1>
+            <p>Des plats savoureux avec viandes, charcuteries et légumes</p>
+        </div>
+
+        <div class="search-filter-section">
+            <div class="search-box">
+                <input type="text" id="searchInput" placeholder="Rechercher une recette...">
+                <span class="search-icon">🔍</span>
+            </div>
+
+            <div class="filters">
+                <button class="filter-btn active" onclick="filtrerCategorie('toutes')">Toutes les recettes</button>
+                <button class="filter-btn" onclick="filtrerCategorie('poulet')">🐔 Poulet</button>
+                <button class="filter-btn" onclick="filtrerCategorie('boeuf')">🥩 Bœuf</button>
+                <button class="filter-btn" onclick="filtrerCategorie('porc')">🐷 Porc</button>
+                <button class="filter-btn" onclick="filtrerCategorie('charcuterie')">🥓 Charcuterie</button>
+                <button class="filter-btn" onclick="filtrerCategorie('agneau')">🐑 Agneau</button>
+                <button class="filter-btn" onclick="filtrerCategorie('vegetarien')">🥗 Végétarien</button>
+            </div>
+        </div>
+
+        <div class="stats-bar">
+            <div class="stat-item">
+                <div class="value" id="totalRecettes">0</div>
+                <div class="label">Recettes</div>
+            </div>
+            <div class="stat-item" style="background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);">
+                <div class="value" id="moyenneCalories">0</div>
+                <div class="label">Calories moyennes</div>
+            </div>
+            <div class="stat-item" style="background: linear-gradient(135deg, #43e97b 0%, #38f9d7 100%);">
+                <div class="value" id="moyenneTemps">0</div>
+                <div class="label">Temps moyen (min)</div>
+            </div>
+        </div>
+
+        <div id="recipesContainer" class="recipes-grid"></div>
+        <div id="noResults" class="no-results" style="display: none;">
+            <div class="no-results-icon">😔</div>
+            <p>Aucune recette trouvée</p>
+        </div>
+    </div>
+
+    <!-- Modal pour afficher la recette complète -->
+    <div id="recipeModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <span class="close-modal" onclick="fermerModal()">×</span>
+                <h2 id="modalTitle"></h2>
+                <div id="modalMeta" style="margin-top: 10px; opacity: 0.9;"></div>
+            </div>
+            <div class="modal-body">
+                <div id="modalNutrition" class="recipe-nutrition" style="margin-bottom: 30px;"></div>
+                <div class="ingredients-section">
+                    <h3>📋 Ingrédients</h3>
+                    <ul id="modalIngredients" class="ingredients-list"></ul>
+                </div>
+                <div class="instructions-section">
+                    <h3>👨‍🍳 Préparation</h3>
+                    <ol id="modalInstructions" class="instructions-list"></ol>
+                </div>
+                <div id="modalTips" class="tips-section"></div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const recettes = [
+            // POULET
+            {
+                nom: "Poulet grillé aux légumes méditerranéens",
+                categorie: "poulet",
+                temps: 35,
+                difficulte: "Facile",
+                emoji: "🐔",
+                description: "Blancs de poulet marinés aux herbes, accompagnés de légumes colorés grillés au four",
+                calories: 380,
+                proteines: 42,
+                glucides: 18,
+                lipides: 15,
+                portions: 4,
+                tags: ["Sans lactose", "Riche en protéines", "Méditerranéen"],
+                ingredients: [
+                    "4 blancs de poulet (600g)",
+                    "2 courgettes",
+                    "2 poivrons rouges",
+                    "1 aubergine",
+                    "200g de tomates cerises",
+                    "3 gousses d'ail",
+                    "Herbes de Provence",
+                    "Huile d'olive",
+                    "Sel et poivre"
+                ],
+                instructions: [
+                    "Préchauffer le four à 200°C",
+                    "Couper les légumes en gros morceaux",
+                    "Mariner le poulet avec huile d'olive, ail haché et herbes pendant 15 minutes",
+                    "Disposer les légumes sur une plaque, arroser d'huile d'olive",
+                    "Ajouter le poulet mariné sur les légumes",
+                    "Enfourner 30-35 minutes, en retournant à mi-cuisson",
+                    "Servir chaud avec un filet de citron"
+                ],
+                astuce: "Pour un poulet encore plus tendre, laissez mariner au réfrigérateur pendant 2 heures minimum. Vous pouvez remplacer les herbes de Provence par du thym frais et du romarin."
+            },
+            {
+                nom: "Salade César au poulet grillé",
+                categorie: "poulet",
+                temps: 25,
+                difficulte: "Facile",
+                emoji: "🥗",
+                description: "La classique salade César revisitée avec du poulet grillé maison",
+                calories: 420,
+                proteines: 38,
+                glucides: 22,
+                lipides: 20,
+                portions: 4,
+                tags: ["Protéiné", "Rapide", "Classique"],
+                ingredients: [
+                    "4 blancs de poulet",
+                    "2 laitues romaines",
+                    "100g de parmesan",
+                    "Croûtons maison",
+                    "4 œufs",
+                    "Anchois (optionnel)",
+                    "Sauce César légère",
+                    "Huile d'olive",
+                    "Citron"
+                ],
+                instructions: [
+                    "Griller le poulet assaisonné dans une poêle 6-7 minutes de chaque côté",
+                    "Faire cuire les œufs mollets (6 minutes)",
+                    "Laver et couper la salade romaine",
+                    "Préparer les croûtons en faisant dorer du pain dans une poêle avec de l'ail",
+                    "Trancher le poulet grillé",
+                    "Disposer la salade, ajouter le poulet, les œufs coupés en deux",
+                    "Ajouter les croûtons, le parmesan râpé et la sauce César"
+                ],
+                astuce: "Préparez votre sauce César maison avec du yaourt grec, de l'ail, du parmesan, du citron et une touche de moutarde pour une version plus légère et tout aussi savoureuse."
+            },
+            {
+                nom: "Curry de poulet aux légumes",
+                categorie: "poulet",
+                temps: 40,
+                difficulte: "Moyen",
+                emoji: "🍛",
+                description: "Curry onctueux au lait de coco avec poulet et légumes variés",
+                calories: 450,
+                proteines: 36,
+                glucides: 32,
+                lipides: 18,
+                portions: 4,
+                tags: ["Épicé", "Exotique", "Réconfortant"],
+                ingredients: [
+                    "600g de blancs de poulet",
+                    "400ml de lait de coco",
+                    "2 carottes",
+                    "1 brocoli",
+                    "200g de pois gourmands",
+                    "1 oignon",
+                    "2 gousses d'ail",
+                    "Gingembre frais",
+                    "2 c.à.s de pâte de curry",
+                    "Coriandre fraîche"
+                ],
+                instructions: [
+                    "Couper le poulet en cubes et les légumes en morceaux",
+                    "Faire revenir l'oignon, l'ail et le gingembre émincés",
+                    "Ajouter le poulet et faire dorer 5 minutes",
+                    "Incorporer la pâte de curry et mélanger",
+                    "Verser le lait de coco et porter à ébullition",
+                    "Ajouter les carottes, laisser mijoter 15 minutes",
+                    "Ajouter le brocoli et les pois gourmands, cuire 10 minutes",
+                    "Rectifier l'assaisonnement et parsemer de coriandre"
+                ],
+                astuce: "Servez avec du riz basmati complet ou du quinoa. Vous pouvez ajuster le niveau de piquant en variant la quantité de pâte de curry."
+            },
+
+            // BŒUF
+            {
+                nom: "Bœuf sauté aux brocolis",
+                categorie: "boeuf",
+                temps: 25,
+                difficulte: "Facile",
+                emoji: "🥩",
+                description: "Émincé de bœuf tendre sauté à l'asiatique avec des brocolis croquants",
+                calories: 380,
+                proteines: 38,
+                glucides: 15,
+                lipides: 19,
+                portions: 4,
+                tags: ["Asiatique", "Rapide", "Wok"],
+                ingredients: [
+                    "500g de bœuf (rumsteck ou faux-filet)",
+                    "500g de brocolis",
+                    "2 poivrons rouges",
+                    "3 gousses d'ail",
+                    "Gingembre frais",
+                    "Sauce soja",
+                    "Huile de sésame",
+                    "Graines de sésame",
+                    "Oignons verts"
+                ],
+                instructions: [
+                    "Émincer finement le bœuf et le faire mariner avec sauce soja et gingembre",
+                    "Couper les brocolis en petits bouquets et les blanchir 3 minutes",
+                    "Chauffer le wok à feu vif avec de l'huile",
+                    "Faire sauter le bœuf 2-3 minutes, réserver",
+                    "Faire sauter l'ail, les poivrons et les brocolis 4-5 minutes",
+                    "Remettre le bœuf, ajouter sauce soja et huile de sésame",
+                    "Mélanger 1 minute, parsemer de sésame et d'oignons verts"
+                ],
+                astuce: "La clé d'un bon sauté est un wok très chaud et des ingrédients coupés en petits morceaux pour une cuisson rapide. Ne faites pas cuire le bœuf trop longtemps pour qu'il reste tendre."
+            },
+            {
+                nom: "Steak haché aux légumes du soleil",
+                categorie: "boeuf",
+                temps: 30,
+                difficulte: "Facile",
+                emoji: "🍔",
+                description: "Steak haché maison accompagné de ratatouille express",
+                calories: 420,
+                proteines: 32,
+                glucides: 18,
+                lipides: 24,
+                portions: 4,
+                tags: ["Fait maison", "Méditerranéen", "Familial"],
+                ingredients: [
+                    "600g de steak haché 5% MG",
+                    "2 courgettes",
+                    "2 aubergines",
+                    "3 tomates",
+                    "2 poivrons",
+                    "1 oignon",
+                    "3 gousses d'ail",
+                    "Herbes de Provence",
+                    "Huile d'olive"
+                ],
+                instructions: [
+                    "Couper tous les légumes en dés",
+                    "Faire revenir l'oignon et l'ail dans l'huile d'olive",
+                    "Ajouter les aubergines et poivrons, cuire 5 minutes",
+                    "Ajouter courgettes et tomates, assaisonner",
+                    "Laisser mijoter 20 minutes à feu doux",
+                    "Pendant ce temps, former 4 steaks hachés, assaisonner",
+                    "Cuire les steaks à la poêle 4-5 minutes de chaque côté",
+                    "Servir les steaks sur un lit de ratatouille"
+                ],
+                astuce: "Vous pouvez préparer la ratatouille en grande quantité et la congeler en portions individuelles. Elle accompagne aussi très bien le poisson ou les pâtes."
+            },
+            {
+                nom: "Bœuf bourguignon allégé",
+                categorie: "boeuf",
+                temps: 120,
+                difficulte: "Moyen",
+                emoji: "🍷",
+                description: "Le grand classique français revisité en version plus légère",
+                calories: 480,
+                proteines: 42,
+                glucides: 28,
+                lipides: 18,
+                portions: 6,
+                tags: ["Classique", "Mijote", "Réconfortant"],
+                ingredients: [
+                    "1kg de bœuf à braiser",
+                    "500g de carottes",
+                    "300g de champignons",
+                    "250g d'oignons grelots",
+                    "200g de lardons fumés",
+                    "3 gousses d'ail",
+                    "Bouquet garni",
+                    "500ml de vin rouge",
+                    "Bouillon de bœuf"
+                ],
+                instructions: [
+                    "Couper le bœuf en gros cubes, faire revenir dans une cocotte",
+                    "Retirer le bœuf, faire revenir les lardons et oignons",
+                    "Remettre le bœuf, ajouter ail et bouquet garni",
+                    "Flamber au cognac (optionnel), ajouter le vin rouge",
+                    "Couvrir de bouillon, porter à ébullition puis baisser le feu",
+                    "Laisser mijoter 1h30 à couvert",
+                    "Ajouter carottes et champignons, cuire 30 minutes de plus",
+                    "Rectifier l'assaisonnement, servir avec pommes vapeur"
+                ],
+                astuce: "Préparez ce plat la veille, il sera encore meilleur ! Le bœuf bourguignon se congèle très bien. Utilisez un bon vin pour la cuisson, mais pas besoin d'un grand cru."
+            },
+
+            // PORC
+            {
+                nom: "Filet mignon de porc aux légumes rôtis",
+                categorie: "porc",
+                temps: 45,
+                difficulte: "Facile",
+                emoji: "🐷",
+                description: "Filet mignon tendre accompagné de légumes colorés rôtis au four",
+                calories: 410,
+                proteines: 44,
+                glucides: 22,
+                lipides: 16,
+                portions: 4,
+                tags: ["Festif", "Four", "Équilibré"],
+                ingredients: [
+                    "2 filets mignons de porc (600g)",
+                    "4 carottes",
+                    "2 panais",
+                    "500g de pommes de terre nouvelles",
+                    "200g de haricots verts",
+                    "Thym frais",
+                    "Romarin",
+                    "Moutarde à l'ancienne",
+                    "Huile d'olive"
+                ],
+                instructions: [
+                    "Préchauffer le four à 180°C",
+                    "Badigeonner les filets de moutarde et d'herbes",
+                    "Couper les légumes en gros morceaux",
+                    "Disposer les légumes dans un plat, arroser d'huile",
+                    "Saisir les filets à la poêle 2 minutes de chaque côté",
+                    "Placer les filets sur les légumes",
+                    "Enfourner 35-40 minutes",
+                    "Laisser reposer 5 minutes avant de trancher"
+                ],
+                astuce: "Utilisez un thermomètre de cuisson : le cœur du filet doit atteindre 63°C. Le temps de repos permet aux jus de se redistribuer dans la viande."
+            },
+            {
+                nom: "Porc à la moutarde et champignons",
+                categorie: "porc",
+                temps: 35,
+                difficulte: "Facile",
+                emoji: "🍄",
+                description: "Médaillons de porc dans une sauce crémeuse à la moutarde",
+                calories: 395,
+                proteines: 38,
+                glucides: 12,
+                lipides: 22,
+                portions: 4,
+                tags: ["Crémeux", "Rapide", "Sauce"],
+                ingredients: [
+                    "600g de filet de porc",
+                    "400g de champignons de Paris",
+                    "2 échalotes",
+                    "200ml de crème fraîche légère",
+                    "2 c.à.s de moutarde à l'ancienne",
+                    "Persil frais",
+                    "Vin blanc sec",
+                    "Huile d'olive"
+                ],
+                instructions: [
+                    "Couper le porc en médaillons de 2cm d'épaisseur",
+                    "Faire revenir les médaillons 3-4 minutes de chaque côté, réserver",
+                    "Émincer échalotes et champignons, les faire revenir",
+                    "Déglacer au vin blanc, laisser réduire",
+                    "Ajouter la crème et la moutarde, mélanger",
+                    "Remettre le porc dans la sauce, laisser mijoter 10 minutes",
+                    "Parsemer de persil haché et servir"
+                ],
+                astuce: "Pour une version encore plus légère, remplacez la crème par du fromage blanc 0%. Servez avec des tagliatelles complètes ou du riz basmati."
+            },
+            {
+                nom: "Côtes de porc marinées au barbecue",
+                categorie: "porc",
+                temps: 30,
+                difficulte: "Facile",
+                emoji: "🔥",
+                description: "Côtes de porc tendres marinées aux épices, cuites au grill",
+                calories: 450,
+                proteines: 40,
+                glucides: 8,
+                lipides: 28,
+                portions: 4,
+                tags: ["Barbecue", "Marinade", "Été"],
+                ingredients: [
+                    "4 côtes de porc épaisses",
+                    "2 c.à.s de paprika fumé",
+                    "1 c.à.s de cumin",
+                    "2 gousses d'ail",
+                    "Miel",
+                    "Sauce soja",
+                    "Citron",
+                    "Huile d'olive",
+                    "Salade verte"
+                ],
+                instructions: [
+                    "Mélanger paprika, cumin, ail écrasé, miel, sauce soja et jus de citron",
+                    "Badigeonner les côtes avec la marinade",
+                    "Laisser mariner au moins 30 minutes (idéalement 2h)",
+                    "Préchauffer le grill ou barbecue",
+                    "Cuire les côtes 6-8 minutes de chaque côté",
+                    "Arroser régulièrement avec la marinade",
+                    "Servir avec une salade verte et des légumes grillés"
+                ],
+                astuce: "La marinade peut aussi être utilisée pour le poulet ou le tofu. Pour plus de saveur, préparez les côtes marinées la veille et laissez-les au réfrigérateur toute la nuit."
+            },
+
+            // CHARCUTERIE
+            {
+                nom: "Salade complète au jambon de pays",
+                categorie: "charcuterie",
+                temps: 15,
+                difficulte: "Facile",
+                emoji: "🥓",
+                description: "Salade composée généreuse avec jambon de pays et légumes frais",
+                calories: 380,
+                proteines: 28,
+                glucides: 24,
+                lipides: 20,
+                portions: 4,
+                tags: ["Rapide", "Sans cuisson", "Frais"],
+                ingredients: [
+                    "200g de jambon de pays",
+                    "Mesclun (200g)",
+                    "300g de tomates cerises",
+                    "2 avocats",
+                    "150g de maïs",
+                    "100g de noix",
+                    "Œufs durs",
+                    "Vinaigrette maison",
+                    "Graines de courge"
+                ],
+                instructions: [
+                    "Laver et essorer le mesclun",
+                    "Couper les tomates cerises en deux",
+                    "Trancher les avocats",
+                    "Couper le jambon en lanières",
+                    "Préparer les œufs durs, les couper en quartiers",
+                    "Disposer tous les ingrédients dans un grand saladier",
+                    "Ajouter maïs, noix et graines de courge",
+                    "Servir avec la vinaigrette à part"
+                ],
+                astuce: "Préparez une vinaigrette maison avec huile d'olive, vinaigre balsamique, moutarde et échalote. Cette salade peut être préparée en lunch box pour le lendemain."
+            },
+            {
+                nom: "Endives au jambon gratinées",
+                categorie: "charcuterie",
+                temps: 45,
+                difficulte: "Facile",
+                emoji: "🧀",
+                description: "Le classique revisité en version équilibrée",
+                calories: 420,
+                proteines: 32,
+                glucides: 18,
+                lipides: 24,
+                portions: 4,
+                tags: ["Classique", "Gratinée", "Réconfortant"],
+                ingredients: [
+                    "8 endives",
+                    "8 tranches de jambon blanc",
+                    "400ml de lait demi-écrémé",
+                    "40g de farine",
+                    "40g de beurre",
+                    "100g d'emmental râpé",
+                    "Noix de muscade",
+                    "Sel et poivre"
+                ],
+                instructions: [
+                    "Cuire les endives 20 minutes dans l'eau bouillante salée",
+                    "Préparer la béchamel : faire fondre le beurre, ajouter la farine",
+                    "Incorporer le lait progressivement en remuant",
+                    "Assaisonner avec muscade, sel et poivre",
+                    "Égoutter les endives, les enrouler dans le jambon",
+                    "Disposer dans un plat à gratin, napper de béchamel",
+                    "Saupoudrer d'emmental et enfourner 20 minutes à 180°C",
+                    "Passer 2 minutes sous le grill pour dorer"
+                ],
+                astuce: "Pour réduire l'amertume des endives, retirez le cône à la base. Vous pouvez ajouter une pincée de sucre dans l'eau de cuisson."
+            },
+            {
+                nom: "Pizza jambon-champignons maison",
+                categorie: "charcuterie",
+                temps: 60,
+                difficulte: "Moyen",
+                emoji: "🍕",
+                description: "Pizza maison avec pâte complète, jambon et légumes",
+                calories: 480,
+                proteines: 26,
+                glucides: 52,
+                lipides: 18,
+                portions: 4,
+                tags: ["Fait maison", "Pâte maison", "Pizza"],
+                ingredients: [
+                    "400g de farine complète",
+                    "Levure boulangère",
+                    "200ml de coulis de tomate",
+                    "200g de jambon blanc",
+                    "250g de champignons",
+                    "200g de mozzarella",
+                    "Origan",
+                    "Huile d'olive",
+                    "Basilic frais"
+                ],
+                instructions: [
+                    "Préparer la pâte : mélanger farine, levure, eau tiède et sel",
+                    "Pétrir 10 minutes, laisser lever 1 heure",
+                    "Préchauffer le four à 220°C",
+                    "Étaler la pâte finement sur une plaque",
+                    "Étaler le coulis, ajouter origan et huile d'olive",
+                    "Répartir jambon coupé, champignons émincés et mozzarella",
+                    "Enfourner 15-20 minutes jusqu'à ce que la pâte soit dorée",
+                    "Ajouter le basilic frais à la sortie du four"
+                ],
+                astuce: "Pour une pizza croustillante, préchauffez votre plaque au four. Vous pouvez préparer la pâte à l'avance et la congeler après le premier levage."
+            },
+
+            // AGNEAU
+            {
+                nom: "Tajine d'agneau aux légumes",
+                categorie: "agneau",
+                temps: 90,
+                difficulte: "Moyen",
+                emoji: "🐑",
+                description: "Tajine parfumé aux épices orientales avec agneau fondant",
+                calories: 460,
+                proteines: 38,
+                glucides: 32,
+                lipides: 20,
+                portions: 6,
+                tags: ["Oriental", "Épicé", "Mijote"],
+                ingredients: [
+                    "800g d'épaule d'agneau",
+                    "500g de carottes",
+                    "2 courgettes",
+                    "400g de pois chiches cuits",
+                    "2 oignons",
+                    "100g d'abricots secs",
+                    "Ras-el-hanout",
+                    "Cumin",
+                    "Coriandre fraîche",
+                    "Bouillon de légumes"
+                ],
+                instructions: [
+                    "Couper l'agneau en cubes, faire revenir dans la cocotte",
+                    "Ajouter oignons émincés et épices (ras-el-hanout, cumin)",
+                    "Couvrir de bouillon, porter à ébullition",
+                    "Ajouter carottes coupées en rondelles",
+                    "Laisser mijoter 1 heure à feu doux",
+                    "Ajouter courgettes, pois chiches et abricots",
+                    "Poursuivre la cuisson 30 minutes",
+                    "Parsemer de coriandre fraîche et servir"
+                ],
+                astuce: "Servez avec de la semoule complète ou du quinoa. Ce tajine est encore meilleur réchauffé le lendemain. Vous pouvez remplacer les abricots par des pruneaux."
+            },
+            {
+                nom: "Gigot d'agneau rôti aux herbes",
+                categorie: "agneau",
+                temps: 75,
+                difficulte: "Moyen",
+                emoji: "🌿",
+                description: "Gigot tendre aux herbes avec légumes primeurs",
+                calories: 490,
+                proteines: 42,
+                glucides: 18,
+                lipides: 28,
+                portions: 6,
+                tags: ["Festif", "Rôti", "Herbes"],
+                ingredients: [
+                    "1 gigot d'agneau (1,5kg)",
+                    "6 gousses d'ail",
+                    "Romarin frais",
+                    "Thym frais",
+                    "1kg de pommes de terre nouvelles",
+                    "500g de carottes nouvelles",
+                    "Huile d'olive",
+                    "Sel et poivre"
+                ],
+                instructions: [
+                    "Préchauffer le four à 200°C",
+                    "Piquer le gigot d'éclats d'ail et de romarin",
+                    "Badigeonner d'huile d'olive, saler et poivrer",
+                    "Disposer les légumes autour dans le plat",
+                    "Enfourner et cuire 15 minutes à 200°C",
+                    "Baisser à 180°C, poursuivre 45-60 minutes selon cuisson désirée",
+                    "Arroser régulièrement avec le jus de cuisson",
+                    "Laisser reposer 10 minutes avant de découper"
+                ],
+                astuce: "Pour une viande rosée, comptez 15 minutes de cuisson par 500g. Utilisez un thermomètre : 55°C pour rosé, 60°C pour à point. Récupérez le jus de cuisson pour faire une sauce."
+            },
+
+            // VÉGÉTARIEN
+            {
+                nom: "Buddha bowl végétarien complet",
+                categorie: "vegetarien",
+                temps: 35,
+                difficulte: "Facile",
+                emoji: "🥗",
+                description: "Bowl coloré et nutritif avec légumes, quinoa et houmous",
+                calories: 420,
+                proteines: 18,
+                glucides: 52,
+                lipides: 16,
+                portions: 4,
+                tags: ["Végétarien", "Complet", "Coloré"],
+                ingredients: [
+                    "200g de quinoa",
+                    "400g de pois chiches",
+                    "2 patates douces",
+                    "200g de chou kale",
+                    "2 avocats",
+                    "200g de betteraves cuites",
+                    "Graines de sésame",
+                    "Houmous maison",
+                    "Sauce tahini"
+                ],
+                instructions: [
+                    "Cuire le quinoa selon les instructions",
+                    "Couper les patates douces en cubes, rôtir au four 25 minutes",
+                    "Faire revenir le chou kale avec un peu d'huile",
+                    "Griller les pois chiches au four avec épices",
+                    "Préparer le houmous (pois chiches, tahini, citron, ail)",
+                    "Trancher les avocats et betteraves",
+                    "Composer les bowls avec tous les ingrédients",
+                    "Arroser de sauce tahini et parsemer de sésame"
+                ],
+                astuce: "Préparez les composants en avance pour des déjeuners rapides toute la semaine. Variez les légumes selon les saisons et vos préférences."
+            },
+            {
+                nom: "Lasagnes végétariennes aux légumes",
+                categorie: "vegetarien",
+                temps: 60,
+                difficulte: "Moyen",
+                emoji: "🧀",
+                description: "Lasagnes généreuses aux légumes du soleil et ricotta",
+                calories: 450,
+                proteines: 22,
+                glucides: 48,
+                lipides: 18,
+                portions: 6,
+                tags: ["Végétarien", "Gratinée", "Italien"],
+                ingredients: [
+                    "12 feuilles de lasagnes",
+                    "2 aubergines",
+                    "2 courgettes",
+                    "500g de tomates",
+                    "250g de ricotta",
+                    "200g de mozzarella",
+                    "100g de parmesan",
+                    "Basilic frais",
+                    "Sauce tomate"
+                ],
+                instructions: [
+                    "Trancher aubergines et courgettes, les griller à la poêle",
+                    "Préparer la sauce tomate maison avec basilic",
+                    "Mélanger la ricotta avec sel, poivre et basilic",
+                    "Dans un plat, alterner couches de sauce, lasagnes, légumes et ricotta",
+                    "Terminer par sauce, mozzarella et parmesan",
+                    "Enfourner 35-40 minutes à 180°C",
+                    "Laisser reposer 10 minutes avant de servir"
+                ],
+                astuce: "Pour des lasagnes encore plus savoureuses, saupoudrez chaque couche de parmesan. Vous pouvez préparer le plat la veille et le cuire le jour même."
+            },
+            {
+                nom: "Chili sin carne aux haricots rouges",
+                categorie: "vegetarien",
+                temps: 45,
+                difficulte: "Facile",
+                emoji: "🌶️",
+                description: "Version végétarienne du chili, riche en protéines végétales",
+                calories: 380,
+                proteines: 20,
+                glucides: 58,
+                lipides: 8,
+                portions: 6,
+                tags: ["Végétarien", "Épicé", "Mexicain"],
+                ingredients: [
+                    "400g de haricots rouges",
+                    "400g de haricots noirs",
+                    "800g de tomates concassées",
+                    "2 poivrons",
+                    "2 oignons",
+                    "3 gousses d'ail",
+                    "Chili en poudre",
+                    "Cumin",
+                    "Coriandre fraîche",
+                    "Avocat pour servir"
+                ],
+                instructions: [
+                    "Faire revenir oignons et ail émincés",
+                    "Ajouter poivrons coupés en dés, cuire 5 minutes",
+                    "Incorporer chili, cumin et paprika",
+                    "Ajouter tomates concassées et haricots égouttés",
+                    "Porter à ébullition puis laisser mijoter 30 minutes",
+                    "Rectifier l'assaisonnement",
+                    "Servir avec coriandre, avocat et riz"
+                ],
+                astuce: "Ce chili est encore meilleur le lendemain. Servez avec du riz complet, du yaourt grec et des chips de maïs. Congelez en portions individuelles."
+            },
+
+            // Autres recettes de poulet
+            {
+                nom: "Wraps de poulet aux légumes croquants",
+                categorie: "poulet",
+                temps: 20,
+                difficulte: "Facile",
+                emoji: "🌯",
+                description: "Tortillas garnies de poulet mariné et crudités fraîches",
+                calories: 390,
+                proteines: 32,
+                glucides: 42,
+                lipides: 10,
+                portions: 4,
+                tags: ["Rapide", "Nomade", "Tex-Mex"],
+                ingredients: [
+                    "4 blancs de poulet",
+                    "4 tortillas complètes",
+                    "Salade iceberg",
+                    "2 tomates",
+                    "1 avocat",
+                    "Maïs",
+                    "Sauce yaourt citron",
+                    "Épices mexicaines",
+                    "Coriandre"
+                ],
+                instructions: [
+                    "Assaisonner le poulet avec épices mexicaines",
+                    "Cuire le poulet à la poêle, trancher finement",
+                    "Préparer la sauce yaourt avec citron et coriandre",
+                    "Réchauffer légèrement les tortillas",
+                    "Disposer salade, tomates, avocat, maïs",
+                    "Ajouter le poulet tranché",
+                    "Arroser de sauce, rouler les wraps",
+                    "Couper en deux et servir"
+                ],
+                astuce: "Préparez ces wraps en lunch box. Pour qu'ils ne détrempent pas, mettez la sauce dans un petit pot à part et ajoutez-la au moment de manger."
+            },
+            {
+                nom: "Poulet tandoori aux légumes grillés",
+                categorie: "poulet",
+                temps: 50,
+                difficulte: "Moyen",
+                emoji: "🇮🇳",
+                description: "Poulet mariné aux épices indiennes, accompagné de légumes colorés",
+                calories: 400,
+                proteines: 40,
+                glucides: 22,
+                lipides: 16,
+                portions: 4,
+                tags: ["Indien", "Marinade", "Épicé"],
+                ingredients: [
+                    "600g de blancs de poulet",
+                    "200g de yaourt grec",
+                    "Tandoori masala",
+                    "Curcuma",
+                    "2 poivrons",
+                    "2 oignons rouges",
+                    "Chou-fleur",
+                    "Citron",
+                    "Coriandre fraîche"
+                ],
+                instructions: [
+                    "Mélanger yaourt, tandoori masala, curcuma et jus de citron",
+                    "Entailler le poulet, badigeonner de marinade",
+                    "Laisser mariner au réfrigérateur 2 heures minimum",
+                    "Préchauffer le four à 200°C",
+                    "Couper les légumes, les disposer sur une plaque",
+                    "Ajouter le poulet mariné",
+                    "Enfourner 35-40 minutes",
+                    "Parsemer de coriandre et servir avec du riz basmati"
+                ],
+                astuce: "Plus la marinade est longue, plus le poulet sera savoureux. Idéalement, préparez-le la veille. Servez avec du riz pilaf et une sauce raïta (yaourt, concombre, menthe)."
+            },
+
+            // Autres recettes de bœuf
+            {
+                nom: "Boulettes de bœuf sauce tomate maison",
+                categorie: "boeuf",
+                temps: 40,
+                difficulte: "Facile",
+                emoji: "🍝",
+                description: "Boulettes moelleuses dans une sauce tomate parfumée au basilic",
+                calories: 440,
+                proteines: 36,
+                glucides: 28,
+                lipides: 20,
+                portions: 4,
+                tags: ["Italien", "Familial", "Sauce"],
+                ingredients: [
+                    "600g de bœuf haché 5% MG",
+                    "1 œuf",
+                    "Chapelure",
+                    "Parmesan",
+                    "800g de tomates concassées",
+                    "2 oignons",
+                    "4 gousses d'ail",
+                    "Basilic frais",
+                    "Origan"
+                ],
+                instructions: [
+                    "Mélanger bœuf haché, œuf, chapelure et parmesan",
+                    "Former des boulettes de la taille d'une noix",
+                    "Faire revenir oignon et ail pour la sauce",
+                    "Ajouter tomates concassées, basilic, origan",
+                    "Laisser mijoter 15 minutes",
+                    "Faire dorer les boulettes à la poêle",
+                    "Les plonger dans la sauce et laisser cuire 15 minutes",
+                    "Servir avec des spaghettis complets"
+                ],
+                astuce: "Pour des boulettes extra moelleuses, ajoutez du lait ou de la ricotta à la préparation. Congelez les boulettes crues en portions pour des repas rapides."
+            },
+            {
+                nom: "Bœuf aux oignons caramélisés",
+                categorie: "boeuf",
+                temps: 35,
+                difficulte: "Facile",
+                emoji: "🧅",
+                description: "Émincé de bœuf tendre avec oignons fondants et légumes sautés",
+                calories: 420,
+                proteines: 38,
+                glucides: 24,
+                lipides: 20,
+                portions: 4,
+                tags: ["Poêlée", "Savoureux", "Rapide"],
+                ingredients: [
+                    "600g de bavette",
+                    "4 gros oignons",
+                    "300g de champignons",
+                    "2 poivrons",
+                    "Sauce soja",
+                    "Miel",
+                    "Vinaigre balsamique",
+                    "Thym",
+                    "Huile d'olive"
+                ],
+                instructions: [
+                    "Émincer finement les oignons",
+                    "Les faire caraméliser à feu doux 20 minutes avec miel et vinaigre",
+                    "Couper la bavette en fines lanières",
+                    "Faire sauter les champignons et poivrons",
+                    "Réserver les légumes, monter le feu",
+                    "Saisir rapidement le bœuf 2-3 minutes",
+                    "Remettre tous les ingrédients ensemble",
+                    "Ajouter sauce soja et thym, mélanger et servir"
+                ],
+                astuce: "La clé est de ne pas trop cuire le bœuf pour qu'il reste tendre. Servez avec des pommes de terre sautées ou du riz pilaf."
+            }
+        ];
+
+        let recettesFiltrees = [...recettes];
+        let categorieActive = 'toutes';
+
+        function afficherRecettes(liste) {
+            const container = document.getElementById('recipesContainer');
+            const noResults = document.getElementById('noResults');
+
+            if (liste.length === 0) {
+                container.style.display = 'none';
+                noResults.style.display = 'block';
+            } else {
+                container.style.display = 'grid';
+                noResults.style.display = 'none';
+
+                container.innerHTML = liste.map(recette => `
+                    <div class="recipe-card" onclick="afficherRecetteComplete(${recettes.indexOf(recette)})">
+                        <div class="recipe-image">
+                            ${recette.emoji}
+                            <div class="recipe-badge">${recette.difficulte}</div>
+                        </div>
+                        <div class="recipe-content">
+                            <div class="recipe-title">${recette.nom}</div>
+                            <div class="recipe-meta">
+                                <span>⏱️ ${recette.temps} min</span>
+                                <span>👥 ${recette.portions} pers.</span>
+                            </div>
+                            <div class="recipe-tags">
+                                ${recette.tags.map(tag => `<span class="tag">${tag}</span>`).join('')}
+                            </div>
+                            <div class="recipe-description">${recette.description}</div>
+                            <div class="recipe-nutrition">
+                                <div class="nutrition-item">
+                                    <div class="nutrition-value">${recette.calories}</div>
+                                    <div class="nutrition-label">kcal</div>
+                                </div>
+                                <div class="nutrition-item">
+                                    <div class="nutrition-value">${recette.proteines}g</div>
+                                    <div class="nutrition-label">protéines</div>
+                                </div>
+                                <div class="nutrition-item">
+                                    <div class="nutrition-value">${recette.glucides}g</div>
+                                    <div class="nutrition-label">glucides</div>
+                                </div>
+                                <div class="nutrition-item">
+                                    <div class="nutrition-value">${recette.lipides}g</div>
+                                    <div class="nutrition-label">lipides</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                `).join('');
+            }
+
+            mettreAJourStats(liste);
+        }
+
+        function mettreAJourStats(liste) {
+            document.getElementById('totalRecettes').textContent = liste.length;
+            
+            if (liste.length > 0) {
+                const moyenneCalories = Math.round(liste.reduce((sum, r) => sum + r.calories, 0) / liste.length);
+                const moyenneTemps = Math.round(liste.reduce((sum, r) => sum + r.temps, 0) / liste.length);
+                
+                document.getElementById('moyenneCalories').textContent = moyenneCalories;
+                document.getElementById('moyenneTemps').textContent = moyenneTemps;
+            } else {
+                document.getElementById('moyenneCalories').textContent = 0;
+                document.getElementById('moyenneTemps').textContent = 0;
+            }
+        }
+
+        function filtrerCategorie(categorie) {
+            categorieActive = categorie;
+            
+            document.querySelectorAll('.filter-btn').forEach(btn => btn.classList.remove('active'));
+            event.target.classList.add('active');
+
+            if (categorie === 'toutes') {
+                recettesFiltrees = [...recettes];
+            } else {
+                recettesFiltrees = recettes.filter(r => r.categorie === categorie);
+            }
+
+            const searchTerm = document.getElementById('searchInput').value;
+            if (searchTerm) {
+                rechercher();
+            } else {
+                afficherRecettes(recettesFiltrees);
+            }
+        }
+
+        function rechercher() {
+            const searchTerm = document.getElementById('searchInput').value.toLowerCase();
+            
+            const resultats = recettesFiltrees.filter(recette => 
+                recette.nom.toLowerCase().includes(searchTerm) ||
+                recette.description.toLowerCase().includes(searchTerm) ||
+                recette.tags.some(tag => tag.toLowerCase().includes(searchTerm))
+            );
+
+            afficherRecettes(resultats);
+        }
+
+        function afficherRecetteComplete(index) {
+            const recette = recettes[index];
+            const modal = document.getElementById('recipeModal');
+
+            document.getElementById('modalTitle').textContent = recette.nom;
+            document.getElementById('modalMeta').innerHTML = `
+                <span style="margin-right: 20px;">⏱️ ${recette.temps} minutes</span>
+                <span style="margin-right: 20px;">👥 ${recette.portions} personnes</span>
+                <span>📊 ${recette.difficulte}</span>
+            `;
+
+            document.getElementById('modalNutrition').innerHTML = `
+                <div class="nutrition-item">
+                    <div class="nutrition-value" style="color: white;">${recette.calories}</div>
+                    <div class="nutrition-label" style="color: white;">kcal/portion</div>
+                </div>
+                <div class="nutrition-item">
+                    <div class="nutrition-value" style="color: white;">${recette.proteines}g</div>
+                    <div class="nutrition-label" style="color: white;">protéines</div>
+                </div>
+                <div class="nutrition-item">
+                    <div class="nutrition-value" style="color: white;">${recette.glucides}g</div>
+                    <div class="nutrition-label" style="color: white;">glucides</div>
+                </div>
+                <div class="nutrition-item">
+                    <div class="nutrition-value" style="color: white;">${recette.lipides}g</div>
+                    <div class="nutrition-label" style="color: white;">lipides</div>
+                </div>
+            `;
+
+            document.getElementById('modalIngredients').innerHTML = recette.ingredients
+                .map(ing => `<li>${ing}</li>`)
+                .join('');
+
+            document.getElementById('modalInstructions').innerHTML = recette.instructions
+                .map(inst => `<li>${inst}</li>`)
+                .join('');
+
+            if (recette.astuce) {
+                document.getElementById('modalTips').innerHTML = `
+                    <h4>💡 Astuce du chef</h4>
+                    <p>${recette.astuce}</p>
+                `;
+                document.getElementById('modalTips').style.display = 'block';
+            } else {
+                document.getElementById('modalTips').style.display = 'none';
+            }
+
+            modal.classList.add('active');
+            document.body.style.overflow = 'hidden';
+        }
+
+        function fermerModal() {
+            document.getElementById('recipeModal').classList.remove('active');
+            document.body.style.overflow = 'auto';
+        }
+
+        // Event listeners
+        document.getElementById('searchInput').addEventListener('input', rechercher);
+
+        // Fermer la modal en cliquant en dehors
+        document.getElementById('recipeModal').addEventListener('click', function(e) {
+            if (e.target === this) {
+                fermerModal();
+            }
+        });
+
+        // Initialisation
+        afficherRecettes(recettes);
+    </script>
+</body>
+</html>
